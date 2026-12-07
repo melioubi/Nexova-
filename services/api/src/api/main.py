@@ -11,6 +11,7 @@ from api.domains.router import build_domain_router
 from api.inventory.router import router as inventory_router
 from api.profiles.router import router as profiles_router
 from api.schemas import HealthResponse, RootResponse
+from api.telemetry import router as telemetry_router, telemetry_middleware
 from api.users.router import router as users_router
 from routes.suppliers import router as suppliers_router
 
@@ -39,6 +40,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.middleware("http")(telemetry_middleware)
+
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
@@ -53,6 +56,7 @@ async def global_exception_handler(request: Request, exc: Exception) -> JSONResp
     )
 
 app.include_router(auth_router)
+app.include_router(telemetry_router)
 app.include_router(users_router)
 app.include_router(profiles_router)
 app.include_router(inventory_router)
